@@ -1,0 +1,49 @@
+{
+  "name": "update-app-demo",
+  "version": "1.0.1",
+  "description": "Desktop app for testing self-hosted updates",
+  "author": "Update App Demo",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "build": "bun run typecheck && electron-vite build",
+    "package:win": "bun run build && electron-builder --win --x64 --publish never",
+    "smoke": "bun run build && electron . --smoke-test"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.3",
+    "solid-js": "1.9.15"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.2",
+    "electron": "45.3.4",
+    "electron-builder": "26.15.3",
+    "electron-vite": "5.0.0",
+    "typescript": "5.8.2",
+    "vite": "7.1.4",
+    "vite-plugin-solid": "2.11.10"
+  },
+  "build": {
+    "appId": "com.demo.updateapp",
+    "productName": "Update App Demo",
+    "electronDist": "node_modules/electron/dist",
+    "directories": { "output": "release" },
+    "files": ["out/**/*"],
+    "extraResources": [{ "from": "update-server.json", "to": "update-server.json" }],
+    "npmRebuild": false,
+    "publish": [{ "provider": "generic", "url": "https://updates.invalid/" }],
+    "win": { "target": ["nsis"], "signAndEditExecutable": false },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Update-App-Demo-Setup-${version}.${ext}"
+    }
+  }
+}
